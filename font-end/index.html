@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="modal.css">
+</head>
+<body>
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box"><svg viewBox="0 0 24 24" fill="white"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+    <span class="logo-name">Myhealth</span>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-cat">Realtime Status</div>
+    <div class="sb-row on" id="nav-dashboard" onclick="goPage('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </div>
+    <div class="sb-row" id="nav-patients" onclick="goPage('patients')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Patient List
+    </div>
+  </div>
+  <div class="sb-bot">
+    <div class="sb-cat" style="padding-top:7px">Device</div>
+    <div class="sb-row">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Device Setting
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="ptitle">Dashboard</span>
+  </div>
+
+  <div class="page active" id="page-dashboard" style="flex-direction:column">
+    <div class="dash-wrap">
+      <div class="dash-main">
+        <div class="ds-hdr">
+          <div class="ds-hdr-left">
+            <div class="ldot"></div>
+            <h2>Latest Scan</h2>
+          </div>
+          <div class="ds-clock" id="dashClock">
+            <span class="ds-clock-time" id="dashClockTime"></span>
+            <span class="ds-clock-date" id="dashClockDate"></span>
+          </div>
+        </div>
+        <div id="dashList">
+          <div class="dash-empty">
+            <div class="dash-empty-i">📡</div>
+            <div>ยังไม่มีการสแกนยาวันนี้</div>
+            <div class="dash-empty-s">ข้อมูลจะขึ้นแสดงแบบ real-time เมื่อคนไข้สแกนยา</div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-side">
+        <div class="ds-sec">
+          <div class="ds-lbl">Medication Tracking</div>
+          <div class="date-wrap" id="dashDateWrap" style="width:100%;margin-bottom:8px">
+            <div class="date-trigger" id="dashDateTrigger" onclick="toggleDashCal()" style="width:100%;box-sizing:border-box;">
+              <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--text-hint);fill:none;stroke-width:2;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="dashDateTriggerText">Select Date</span>
+              <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cal-dd" id="dashCalDd">
+              <div class="cal-nav">
+                <button class="cal-nav-btn" onclick="dashCalPrev()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+                <span class="cal-month" id="dashCalMonthLabel"></span>
+                <button class="cal-nav-btn" onclick="dashCalNext()"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+              </div>
+              <div class="cal-grid" id="dashCalGrid"></div>
+              <button class="cal-clear" onclick="clearDashDate()">ล้างการเลือก</button>
+            </div>
+          </div>
+          <select class="ds-sel" id="dashTimeRange">
+            <option value="">Select Time Range</option>
+            <option value="morning">เช้า (08:00–11:59)</option>
+            <option value="noon">เที่ยง (12:00–15:59)</option>
+            <option value="evening">เย็น (16:00–18:59)</option>
+            <option value="night">ค่ำ (19:00–22:00)</option>
+          </select>
+
+          <div class="ds-lbl" style="margin-top:4px">Filter</div>
+          <input type="text" class="ds-inp" id="dashHnSearch" placeholder="Search by HN, Patient ID, Name">
+
+          <div class="ds-lbl" style="margin-top:4px">Medication</div>
+          <div class="med-filter-wrap" id="dashMedFilterWrap" style="width:100%;margin-bottom:8px">
+            <div class="med-filter-trigger" id="dashMedFilterTrigger" onclick="toggleDashMedFilter()">
+              <span id="dashMedFilterLabel">ทั้งหมด</span>
+              <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="med-filter-dd" id="dashMedFilterDd">
+              <div class="med-filter-search-wrap">
+                <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--text-hint);fill:none;stroke-width:2.5;flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="dashMedFilterSearch" class="med-filter-search" placeholder="ค้นหายา..." oninput="filterDashMedOptions(this.value)" autocomplete="off">
+              </div>
+              <div class="med-filter-list" id="dashMedFilterList"></div>
+            </div>
+          </div>
+
+          <div class="ds-lbl" style="margin-top:4px">Medication Status</div>
+          <select class="ds-sel" id="dashMedStatus">
+            <option value="">ทั้งหมด</option>
+            <option value="full">รับประทานครบ</option>
+            <option value="partial">รับประทานยังไม่ครบ</option>
+            <option value="none">ยังไม่รับประทาน</option>
+          </select>
+
+          <div class="ds-lbl" style="margin-top:4px">Medication Schedule</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;margin-bottom:14px" id="dashRouteFilter">
+            <span class="ds-tag ds-tag-1" onclick="toggleDashRoute(this)" data-val="ก่อนอาหารเช้า">ก่อนอาหารเช้า</span>
+            <span class="ds-tag ds-tag-2" onclick="toggleDashRoute(this)" data-val="ก่อนอาหารเที่ยง">ก่อนอาหารเที่ยง</span>
+            <span class="ds-tag ds-tag-3" onclick="toggleDashRoute(this)" data-val="ก่อนอาหารเย็น">ก่อนอาหารเย็น</span>
+            <span class="ds-tag ds-tag-4" onclick="toggleDashRoute(this)" data-val="หลังอาหารเช้า">หลังอาหารเช้า</span>
+            <span class="ds-tag ds-tag-5" onclick="toggleDashRoute(this)" data-val="หลังอาหารเที่ยง">หลังอาหารเที่ยง</span>
+            <span class="ds-tag ds-tag-6" onclick="toggleDashRoute(this)" data-val="หลังอาหารเย็น">หลังอาหารเย็น</span>
+            <span class="ds-tag ds-tag-7" onclick="toggleDashRoute(this)" data-val="ก่อนนอน">ก่อนนอน</span>
+          </div>
+
+          <button class="ds-btn" onclick="searchDashPatients()">Search Patients</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-patients" style="flex-direction:row;overflow:hidden">
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="fbar">
+        <div class="srch-wrap">
+          <div class="srch-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search..." id="sinput" oninput="hsrch(this.value)" autocomplete="off">
+          </div>
+          <div class="srch-dd" id="sdd"></div>
+        </div>
+
+        <div class="date-wrap" id="dateWrap">
+          <div class="date-trigger" id="dateTrigger" onclick="toggleCal()">
+            <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--text-hint);fill:none;stroke-width:2;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="dateTriggerText">Select Date</span>
+            <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="cal-dd" id="calDd">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="calPrev()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <span class="cal-month" id="calMonthLabel"></span>
+              <button class="cal-nav-btn" onclick="calNext()"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <button class="cal-clear" onclick="clearDate()">ล้างการเลือก</button>
+          </div>
+        </div>
+
+        <select class="fsel" id="fTime" onchange="applyF()">
+          <option value="">Select Time</option>
+          <option value="morning">เช้า (08:00–11:59)</option>
+          <option value="noon">เที่ยง (12:00–15:59)</option>
+          <option value="evening">เย็น (16:00–18:59)</option>
+          <option value="night">ค่ำ (19:00–22:00)</option>
+        </select>
+        <!-- Custom searchable medicine filter dropdown -->
+        <div class="med-filter-wrap" id="medFilterWrap">
+          <div class="med-filter-trigger" id="medFilterTrigger" onclick="toggleMedFilter()">
+            <span id="medFilterLabel">Select Medicine</span>
+            <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="med-filter-dd" id="medFilterDd">
+            <div class="med-filter-search-wrap">
+              <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--text-hint);fill:none;stroke-width:2.5;flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="medFilterSearch" class="med-filter-search" placeholder="ค้นหายา..." oninput="filterMedOptions(this.value)" autocomplete="off">
+            </div>
+            <div class="med-filter-list" id="medFilterList"></div>
+          </div>
+        </div>
+        <select class="fsel" id="fStat" onchange="applyF()">
+          <option value="">Select Medication Status</option>
+          <option value="full">รับประทานครบ</option>
+          <option value="partial">รับประทานยังไม่ครบ</option>
+          <option value="none">ยังไม่รับประทาน</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn-add-med-global" onclick="openAddMedicineGlobal()">Manage Medicine</button>
+        <button class="btn-new" onclick="openCreateModal()">+ Create patient</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="min-width:210px">Name</th>
+            <th style="min-width:115px">Patient ID</th>
+            <th style="min-width:165px;text-align:center">Medication Status</th>
+            <th style="min-width:115px;text-align:center">Last Scan</th>
+            <th style="min-width:90px">Disease</th>
+            <th style="min-width:80px">Doctor</th>
+            <th>Medicine List</th>
+          </tr></thead>
+          <tbody id="ptbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pgn">
+        <div class="pgb">&#8249;</div>
+        <div class="pgb on">1</div>
+        <div class="pgb">2</div><div class="pgb">3</div><div class="pgb">4</div><div class="pgb">5</div>
+        <span class="pgd">···</span>
+        <div class="pgb">88</div>
+        <div class="pgb">&#8250;</div>
+        <select class="pgs"><option>10 / page</option><option>20 / page</option><option>50 / page</option></select>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dpanel">
+      <div class="dp-top">
+        <div class="dp-cr"><button class="dp-x" onclick="closePanel()">✕</button></div>
+        <div class="pi-card" id="picard"></div>
+      </div>
+      <div class="ptabs">
+        <div class="ptab on" onclick="swTab('medicine',this)">Medicine</div>
+        <div class="ptab" onclick="swTab('logs',this)">Intake Logs</div>
+        <div class="ptab" onclick="swTab('symptoms',this)">Symptoms</div>
+      </div>
+      <div class="pbody" id="pbody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">เพิ่มคนไข้ใหม่</h3>
+      <button class="modal-close" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="createForm" onsubmit="return false">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ชื่อ (ภาษาไทยเท่านั้น) *</label>
+            <input class="form-input" id="cp-firstname"
+              placeholder="ชื่อ"
+              oninput="this.value=this.value.replace(/[^ก-๙\s]/g,''); syncFullName()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">นามสกุล (ภาษาไทยเท่านั้น) *</label>
+            <input class="form-input" id="cp-lastname"
+              placeholder="นามสกุล"
+              oninput="this.value=this.value.replace(/[^ก-๙\s]/g,''); syncFullName()">
+          </div>
+        </div>
+
+        <input type="hidden" id="cp-name">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">เลขบัตรประชาชน * (13 หลัก)</label>
+            <input class="form-input" id="cp-pid"
+              maxlength="13" inputmode="numeric"
+              oninput="this.value=this.value.replace(/\D/g,'')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">วันเกิด *</label>
+            <input class="form-input" id="cp-dob"
+              type="date"
+              onchange="calcAgeFromDob()">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">อายุ * <span style="font-size:10px;color:var(--text-muted)">(คำนวณอัตโนมัติ)</span></label>
+            <input class="form-input" id="cp-age"
+              type="text" maxlength="3"
+              readonly style="background:#f5f5f5;cursor:default;color:var(--text-muted)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">เพศ *</label>
+            <select class="form-select" id="cp-gender">
+              <option value="">-- เลือก --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">กรุ๊ปเลือด</label>
+            <select class="form-select" id="cp-blood">
+              <option value="-">-- เลือก --</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">โทรศัพท์</label>
+            <input class="form-input" id="cp-tel"
+              maxlength="10" inputmode="numeric"
+              oninput="this.value=this.value.replace(/\D/g,'')">
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">สิทธิการรักษา</label>
+            <select class="form-select" id="cp-rights">
+              <option value="-">-- เลือก --</option>
+              <option value="บัตรทอง">บัตรทอง</option>
+              <option value="ประกันสังคม">ประกันสังคม</option>
+              <option value="ข้าราชการ">ข้าราชการ</option>
+              <option value="ชำระเงินเอง">ชำระเงินเอง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="med-section" id="medSection">
+          <div class="med-section-lbl">รายการยา</div>
+
+          <div class="med-list" id="medList">
+            <div style="text-align:center;padding:14px;color:var(--text-hint);font-size:12px">ยังไม่มียา</div>
+          </div>
+
+          <button type="button" class="btn-add-med" id="btnAddMed" onclick="openMedModal()">
+            + เพิ่มยา
+          </button>
+        </div>
+
+      </form>
+    </div>
+    <div class="modal-ftr">
+      <button id="btnDeletePatient" onclick="deletePatient()" style="display:none;margin-right:auto;height:36px;background:#DC2626;color:white;border:none;border-radius:var(--rs);font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;padding:0 18px;cursor:pointer;transition:background .13s;" onmouseover="this.style.background='#B91C1C'" onmouseout="this.style.background='#DC2626'">🗑 ลบข้อมูล</button>
+      <button class="btn-cancel" onclick="closeCreateModal()">ยกเลิก</button>
+      <button class="btn-save" id="btnSavePatient" onclick="savePatient()">บันทึกข้อมูลทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="medModalOverlay">
+  <div class="modal modal-med new-med-modal">
+    
+    <div class="modal-hdr" style="justify-content: flex-start; gap: 15px; border-bottom: 1px solid var(--border);">
+      <button class="modal-back" onclick="closeMedModal()">❮</button>
+      <div style="display: flex; flex-direction: column;">
+        <h3 style="font-size: 16px; margin: 0; color: var(--text);">รายการยา</h3>
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: 2px;">กรอกข้อมูลยาให้ครบทุกช่องแล้วกด "เพิ่มลงรายการ"</span>
+      </div>
+      <button class="modal-close" style="margin-left: auto;" onclick="closeMedModal()">✕</button>
+    </div>
+
+    <div class="modal-body" style="background: #F4F6F8; padding: 20px;">
+      
+      <div class="mm-card">
+        <div class="mm-card-title">+ เพิ่มรายการยาใหม่</div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label class="form-label">ชื่อยา *</label>
+          <input type="text" class="form-input" id="mm-name" list="medListOptions">
+          <datalist id="medListOptions">
+          </datalist>
+        </div>
+
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 100px;">
+          <div class="form-group">
+            <label class="form-label">วันที่รับยา *</label>
+            <input type="date" class="form-input" id="mm-date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">การใช้ยา *</label>
+            <select class="form-select" id="mm-usage-type" onchange="calcMedTotal()" disabled style="background:#F3F4F6;color:#374151;cursor:not-allowed;">
+              <option value="ชั่วคราว">ใช้ชั่วคราว</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">จำนวนวัน *</label>
+            <input type="text" inputmode="numeric" class="form-input" id="mm-days" list="dayOptions" maxlength="2" oninput="this.value=this.value.replace(/[^0-9]/g,'').substring(0,2); calcMedTotal()">
+          </div>
+        </div>
+
+        <div class="form-row" style="grid-template-columns: 1fr 100px 100px 1fr;">
+          <div class="form-group">
+            <label class="form-label">โดส *</label>
+            <input type="text" inputmode="numeric" class="form-input" id="mm-dose-mg" oninput="this.value=this.value.replace(/[^0-9.]/g,'')">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">จำนวน *</label>
+            <input type="number" class="form-input" id="mm-dose" min="1" max="9" oninput="this.value=this.value.replace(/[^1-9]/g,'').substring(0,1); calcMedTotal()">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">&nbsp;</label>
+            <select class="form-select" id="mm-unit" onchange="calcMedTotal()">
+              <option value="เม็ด">เม็ด</option>
+              <option value="แคปซูล">แคปซูล</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ความถี่ (ถ้ามี) *</label>
+            <select class="form-select" id="mm-freq" onchange="calcMedTotal()">
+              <option value="" disabled selected>-- เลือกความถี่ --</option>
+              <option value="ทุก 4 ชั่วโมง">ทุก 4 ชั่วโมง</option>
+              <option value="ทุก 6 ชั่วโมง">ทุก 6 ชั่วโมง</option>
+              <option value="ทุก 8 ชั่วโมง">ทุก 8 ชั่วโมง</option>
+              <option value="ทุก 12 ชั่วโมง">ทุก 12 ชั่วโมง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 15px;">
+          <label class="form-label">วิธีกิน *</label>
+          <div class="mm-pill-group">
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="ก่อนอาหารเช้า" onchange="calcMedTotal()"><span>ก่อนอาหารเช้า</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="ก่อนอาหารเที่ยง" onchange="calcMedTotal()"><span>ก่อนอาหารเที่ยง</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="ก่อนอาหารเย็น" onchange="calcMedTotal()"><span>ก่อนอาหารเย็น</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="หลังอาหารเช้า" onchange="calcMedTotal()"><span>หลังอาหารเช้า</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="หลังอาหารเที่ยง" onchange="calcMedTotal()"><span>หลังอาหารเที่ยง</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="หลังอาหารเย็น" onchange="calcMedTotal()"><span>หลังอาหารเย็น</span></label>
+            <label class="mm-pill"><input type="checkbox" name="mm-timing" value="ก่อนนอน" onchange="calcMedTotal()"><span>ก่อนนอน</span></label>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; padding: 12px; background: #F0FDFA; border: 1px dashed #14B8A6; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; color: #0F766E; font-weight: 600;">จำนวนยารวมที่ต้องจ่าย:</span>
+          <div style="font-size: 16px; font-weight: 700; color: #0D9488;"><span id="mm-total-qty">0</span> <span id="mm-total-unit" style="font-size:13px;">เม็ด</span></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-ftr" style="background: white;">
+      <button id="btnDeleteMed" onclick="deleteSavedMed()" style="display:none;margin-right:auto;height:36px;background:#DC2626;color:white;border:none;border-radius:var(--rs);font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;padding:0 18px;cursor:pointer;transition:background .13s;" onmouseover="this.style.background='#B91C1C'" onmouseout="this.style.background='#DC2626'">🗑 ลบข้อมูล</button>
+      <button class="btn-cancel" onclick="cancelMedForm()" style="margin-left:auto;">ยกเลิก</button>
+      <button id="btnPrintQR" onclick="printMedQR()" style="display:none;align-items:center;justify-content:center;height:36px;background:#6366F1;color:white;border:none;border-radius:var(--rs);font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;padding:0 18px;cursor:pointer;transition:background .13s;" onmouseover="this.style.background='#4F46E5'" onmouseout="this.style.background='#6366F1'">สร้าง QR</button>
+      <button class="btn-teal-solid" id="btnSaveMed" onclick="addMedicineToList()">+ เพิ่มลงรายการ</button>
+    </div>
+
+    <!-- QR Print Modal -->
+    <div id="qrPrintOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:4000;align-items:center;justify-content:center;">
+      <div onclick="event.stopPropagation()" style="background:white;border-radius:16px;padding:28px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <h3 style="font-size:16px;font-weight:700;color:#1F2937;margin:0;">QR Code</h3>
+          <button onclick="closeQrModal()" style="width:28px;height:28px;border:none;background:#F3F4F6;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
+        <div id="qrPrintArea" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;border:1.5px dashed #E5E7EB;border-radius:12px;background:#FAFAFA;">
+          <canvas id="qrCanvas" style="border-radius:8px;"></canvas>
+          <div style="text-align:center;">
+            <div id="qrMedName" style="font-size:15px;font-weight:700;color:#1F2937;"></div>
+            <div id="qrMedCode" style="font-size:12px;color:#6B7280;margin-top:3px;"></div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#9CA3AF;text-align:center;margin:12px 0 16px;">สแกน QR นี้ด้วยแอพ Myhealth เพื่อบันทึกการทานยา</p>
+        <div style="display:flex;gap:10px;">
+          <button onclick="closeQrModal()" style="flex:1;height:38px;border:1.5px solid #E5E7EB;border-radius:10px;background:white;font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;color:#6B7280;cursor:pointer;">ปิด</button>
+          <button onclick="doPrintQR()" style="flex:1;height:38px;background:#6366F1;color:white;border:none;border-radius:10px;font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">พิมพ์</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModalOverlay" style="z-index: 3000;">
+  <div class="modal" style="width: 380px; padding: 24px; text-align: center; border-radius: 16px;">
+    <div style="width: 54px; height: 54px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+      <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px;" id="confirmTitle">คุณต้องการจะลบข้อมูลนี้?</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;" id="confirmSub">ไม่สามารถกู้คืนได้</p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <button class="btn-cancel" id="btnConfirmCancel" style="flex: 1; border-radius: 8px;">ยกเลิก</button>
+      <button class="btn-save" id="btnConfirmOk" style="flex: 1; background: #DC2626; border-radius: 8px; border: none; color: white; cursor: pointer; font-family: 'DM Sans', 'Sarabun', sans-serif; font-size: 13px; font-weight: 600; transition: 0.15s;" onmouseover="this.style.background='#B91C1C'" onmouseout="this.style.background='#DC2626'">ตกลง</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ADD MEDICINE GLOBAL MODAL -->
+<div class="modal-overlay" id="addMedGlobalOverlay">
+  <div class="modal" style="width:560px;max-height:90vh;">
+    <div class="modal-hdr">
+      <h3>จัดการยาในระบบ</h3>
+      <button class="modal-close" onclick="closeAddMedicineGlobal()">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- ฟอร์มเพิ่มยาใหม่ -->
+      <div style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:10px;padding:16px;">
+        <div style="font-size:13px;font-weight:700;color:#0F766E;margin-bottom:12px;">เพิ่มยาใหม่</div>
+        <div class="form-row" style="margin-bottom:0;">
+          <div class="form-group">
+            <label class="form-label">รหัสยา (3-4 ตัวอักษร) *</label>
+            <input class="form-input" id="gm-code" maxlength="4" minlength="3" placeholder="เช่น PCM, IBU"
+              oninput="this.value=this.value.replace(/[^a-zA-Z]/g,'').toUpperCase()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ชื่อยา *</label>
+            <input class="form-input" id="gm-full" placeholder="เช่น Paracetamol">
+          </div>
+        </div>
+        <div class="form-row full" style="margin-bottom:0;margin-top:10px;">
+          <div class="form-group">
+            <label class="form-label">คำอธิบายยา *</label>
+            <input class="form-input" id="gm-desc" placeholder="เช่น ยาตามใบสั่งแพทย์ กรุณาปฏิบัติตามคำแนะนำของแพทย์"
+              onkeydown="if(event.key==='Enter') addMedicineToDraft()">
+          </div>
+        </div>
+        <!-- รูปภาพยา -->
+        <div class="form-row full" style="margin-bottom:0;margin-top:10px;">
+          <div class="form-group">
+            <label class="form-label">รูปภาพยา *</label>
+            <div id="gm-img-wrap" onclick="document.getElementById('gm-img-input').click()"
+              style="height:72px;border:1.5px dashed var(--border);border-radius:var(--rs);background:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:all .15s;overflow:hidden;"
+              onmouseover="this.style.borderColor='var(--primary)';this.style.background='var(--primary-light)'"
+              onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--bg)'">
+              <img id="gm-img-preview" src="" alt=""
+                style="display:none;height:60px;width:auto;max-width:120px;object-fit:contain;border-radius:6px;"/>
+              <span id="gm-img-placeholder" style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:13px;">
+                <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex-shrink:0;">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                คลิกเพื่ออัปโหลดรูปยา
+              </span>
+            </div>
+            <input type="file" id="gm-img-input" accept="image/*" style="display:none"
+              onchange="previewGmImage(this)">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;">
+          <div id="gm-img-clear" style="display:none;">
+            <button type="button" onclick="clearGmImage()"
+              style="display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:#EF4444;color:white;border:none;border-radius:var(--rs);font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .13s;"
+              onmouseover="this.style.background='#DC2626'" onmouseout="this.style.background='#EF4444'">
+              ลบรูป
+            </button>
+          </div>
+          <button class="btn-save" onclick="addMedicineToDraft()" style="padding:0 20px;">+ เพิ่มยา</button>
+        </div>
+      </div>
+
+      <!-- รายการยาในระบบ -->
+      <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text);">ยาในระบบ</span>
+          <span id="gm-count" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <!-- Search -->
+        <div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:0 11px;height:36px;width:100%;box-sizing:border-box;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--text-hint);fill:none;stroke-width:2.5;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="gm-search" placeholder="ค้นหาชื่อยาหรือรหัสยา..."
+            style="border:none;outline:none;font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;color:var(--text);background:transparent;width:100%;"
+            oninput="renderGmMedList(this.value)">
+        </div>
+        <div id="gm-med-list" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;padding-right:2px;"></div>
+      </div>
+
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-cancel" onclick="closeAddMedicineGlobal()">ยกเลิก</button>
+      <button id="btnSaveGlobalMeds" onclick="commitGlobalMedicines()" style="display:none;height:36px;background:var(--primary);color:white;border:none;border-radius:var(--rs);font-family:'DM Sans','Sarabun',sans-serif;font-size:13px;font-weight:600;padding:0 20px;cursor:pointer;transition:background .13s;" onmouseover="this.style.background='var(--primary-dark)'" onmouseout="this.style.background='var(--primary)'">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<script src="create-patient.js"></script>
+</body>
+</html>
